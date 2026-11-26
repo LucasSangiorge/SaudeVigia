@@ -45,7 +45,7 @@ def criar_ferramentas(llm: BaseChatModel) -> list[BaseTool]:
     def buscar_compras_de_saude(dia: date) -> list[dict] | str:
         """Busca as compras de saúde humana (pregão eletrônico de Belo Horizonte)
         publicadas no PNCP em um dia. Use quando o usuário perguntar o que foi
-        comprado, ou se houver compra de saúde, numa data."""
+        comprado, ou se houve compra de saúde, numa data."""
         try:
             with httpx.Client(timeout=60) as cliente:
                 compras = buscar_compras_do_dia(cliente, dia)

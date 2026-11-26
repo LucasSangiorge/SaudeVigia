@@ -43,7 +43,7 @@ Cada etapa começa pelo conceito, termina com teste (LLM falso: sem internet, se
 - [ ] SV-25 RAG sobre as descrições das compras: trechos, embeddings e busca por similaridade num vector store em memória (pgvector depois).
 - [ ] SV-26 Rota `POST /perguntar` na API.
 - [ ] SV-27 Tela de chat para as perguntas.
-- [x] SV-28 Descartar não humana e aviso quando não há compra de saúde humana e ajustes de docs
+- [x] SV-28 A ferramenta de compras confirma cada candidata com o LLM (classificação da SV-22) e descarta o que não é saúde humana, como "medicamentos veterinários". Se nada sobrar, devolve um aviso explícito em vez de uma lista vazia, que o LLM interpretava como falha e tentava de novo.
 
 ### Depois (sujeito a ajustes)
 - Gravar os dados (SV-17) e trocar as ferramentas dos agentes para ler do banco.
@@ -67,3 +67,4 @@ Cada etapa começa pelo conceito, termina com teste (LLM falso: sem internet, se
 - Tecnologia da tela de chat (SV-27).
 - Onde o Airflow roda quando a coleta voltar: no notebook gravando no Neon, ou num servidor na nuvem.
 - Imagem do banco com pgvector (a imagem `postgres` oficial não traz a extensão).
+-- O que significa `valorTotalEstimado = 0.0` no PNCP? Em 18/11/2026 foram 7 de 19 compras, sem relação com registro de preços nem orçamento sigiloso. Premissa atual: valor não informado, fora das contas.
