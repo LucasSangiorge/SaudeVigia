@@ -61,6 +61,9 @@ Cada etapa começa pelo conceito, termina com teste (LLM falso: sem internet, se
 - 19/11/2026: LLM **Gemini** (plano gratuito do Google AI Studio) via LangChain; trocar de modelo muda só `ia/comum/llm.py`. No plano gratuito o Google pode usar os textos enviados, então só vão dados públicos do PNCP.
 - 24/11/2026: a SV-22 classifica a compra em vez de extrair princípio ativo e dosagem, porque o `objetoCompra` descreve a compra inteira ("aquisição de medicamentos para a secretaria"). Princípio ativo e dosagem ficam para quando os itens forem coletados.
 - 24/11/2026: a camada de IA vem antes de gravar os dados; a coleta no banco (SV-17) e a DAG ficam pausadas. Uma tela de chat simples volta ao escopo, para usar o agente.
+- 25/11/2026: os testes espelham a estrutura do código (`tests/app`, `tests/dados`, `tests/ia/...`), com `--import-mode=importlib` no pytest e dublês compartilhados no `conftest.py`.
+- 26/11/2026: o resultado de uma ferramenta é lido pelo LLM, então precisa ser explícito: lista vazia e falhas viram texto (avisos), nunca um vazio ambíguo.
+- 26/11/2026: o SaudeVigia não guarda nem mostra nomes de servidores nem CPF de fornecedor pessoa física (LGPD vale também para dado público). "Fora do padrão" descreve o dado, não acusa ninguém.
 
 ### Decisões em aberto
 - Modelo de embedding: o do Gemini, por API, ou um local e gratuito (ex.: sentence-transformers multilíngue). O PC tem 4 núcleos e 16 GB.
@@ -68,3 +71,4 @@ Cada etapa começa pelo conceito, termina com teste (LLM falso: sem internet, se
 - Onde o Airflow roda quando a coleta voltar: no notebook gravando no Neon, ou num servidor na nuvem.
 - Imagem do banco com pgvector (a imagem `postgres` oficial não traz a extensão).
 - O que significa `valorTotalEstimado = 0.0` no PNCP? Em 18/11/2026 foram 7 de 19 compras, sem relação com registro de preços nem orçamento sigiloso. Premissa atual: valor não informado, fora das contas.
+
