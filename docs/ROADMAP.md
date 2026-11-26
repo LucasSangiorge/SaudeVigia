@@ -67,4 +67,4 @@ Cada etapa começa pelo conceito, termina com teste (LLM falso: sem internet, se
 - Tecnologia da tela de chat (SV-27).
 - Onde o Airflow roda quando a coleta voltar: no notebook gravando no Neon, ou num servidor na nuvem.
 - Imagem do banco com pgvector (a imagem `postgres` oficial não traz a extensão).
--- O que significa `valorTotalEstimado = 0.0` no PNCP? Em 18/11/2026 foram 7 de 19 compras, sem relação com registro de preços nem orçamento sigiloso. Premissa atual: valor não informado, fora das contas.
+- O que significa `valorTotalEstimado = 0.0` no PNCP? Em 18/11/2026 foram 7 de 19 compras, sem relação com registro de preços nem orçamento sigiloso. Premissa atual: valor não informado, fora das contas.
