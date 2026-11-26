@@ -7,6 +7,7 @@ import pytest
 
 from dados.pncp import (
     buscar_compras_do_dia,
+    buscar_compras_do_periodo,
     buscar_pagina,
     eh_saude,
     filtrar_saude,
@@ -32,7 +33,7 @@ def test_buscar_pagina_devolve_none_quando_dia_sem_compra():
     cliente = criar_cliente(responder)
 
     # Act + Assert
-    assert buscar_pagina(cliente, DIA, 1) is None
+    assert buscar_pagina(cliente, DIA, DIA, 1) is None
 
 
 def test_buscar_pagina_envia_os_filtros_certos():
@@ -50,7 +51,7 @@ def test_buscar_pagina_envia_os_filtros_certos():
 
     cliente = criar_cliente(responder)
 
-    resultado = buscar_pagina(cliente, DIA, 1)
+    resultado = buscar_pagina(cliente, DIA, DIA, 1)
 
     assert resultado == {"data": [], "paginasRestantes": 0}
 
@@ -64,7 +65,7 @@ def test_buscar_pagina_lanca_erro_quando_pncp_falha():
     cliente = criar_cliente(responder)
 
     with pytest.raises(httpx.HTTPStatusError):
-        buscar_pagina(cliente, DIA, 1)
+        buscar_pagina(cliente, DIA, DIA, 1)
 
 
 def test_buscar_compras_do_dia_junta_todas_as_paginas():
@@ -113,3 +114,16 @@ def test_filtrar_saude_mantem_so_compras_de_saude():
     ]
 
     assert filtrar_saude(compras) == [{"objetoCompra": "Medicamentos diversos"}]
+
+
+def test_buscar_compras_do_periodo_envia_inicio_e_fim():
+    def responder(requisicao: httpx.Request) -> httpx.Response:
+        assert requisicao.url.params["dataInicial"] == "20261110"
+        assert requisicao.url.params["dataFinal"] == "20261118"
+        return httpx.Response(200, json={"data": [{"id": "A"}], "paginasRestantes": 0})
+
+    cliente = criar_cliente(responder)
+
+    compras = buscar_compras_do_periodo(cliente, date(2026, 11, 10), date(2026, 11, 18))
+
+    assert compras == [{"id": "A"}]

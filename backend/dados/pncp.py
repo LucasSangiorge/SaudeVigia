@@ -18,17 +18,18 @@ PALAVRAS_SAUDE = ("medicamento",)
 
 def buscar_pagina(
     cliente: httpx.Client,
-    dia: date,
+    inicio: date,
+    fim: date,
     pagina: int,
 ) -> dict | None:
-    """Busca uma página de pregões publicados no dia.
+    """Busca uma página de pregões publicados entre `inicío` e `fim` (inclusíve).
 
-    Devolve None quando o dia não tem compras (o PNCP responde 204, sem corpo).
+    Devolve None quando o periodo não tem compras (o PNCP responde 204, sem corpo).
     Lança httpx.HTTPStatusError se o PNCP responder com erro (ex.: 500).
     """
     params = {
-        "dataInicial": dia.strftime("%Y%m%d"),
-        "dataFinal": dia.strftime("%Y%m%d"),
+        "dataInicial": inicio.strftime("%Y%m%d"),
+        "dataFinal": fim.strftime("%Y%m%d"),
         "codigoModalidadeContratacao": PREGAO_ELETRONICO,
         "codigoMunicipioIbge": BELO_HORIZONTE,
         "pagina": pagina,
@@ -44,13 +45,15 @@ def buscar_pagina(
     return resposta.json()
 
 
-def buscar_compras_do_dia(cliente: httpx.Client, dia: date) -> list[dict]:
+def buscar_compras_do_periodo(
+    cliente: httpx.Client, inicio: date, fim: date
+) -> list[dict]:
     """Percorre todas as páginas do dia e junta os pregões numa lista só."""
     compras = []
     pagina = 1
 
     while True:
-        resultado = buscar_pagina(cliente, dia, pagina)
+        resultado = buscar_pagina(cliente, inicio, fim, pagina)
 
         if resultado is None:
             break
@@ -63,6 +66,11 @@ def buscar_compras_do_dia(cliente: httpx.Client, dia: date) -> list[dict]:
         pagina += 1
 
     return compras
+
+
+def buscar_compras_do_dia(cliente: httpx.Client, dia: date) -> list[dict]:
+    """Um dia é um período que começa e termina no mesmo dia"""
+    return buscar_compras_do_periodo(cliente, dia, dia)
 
 
 def eh_saude(objeto: str) -> bool:
