@@ -65,7 +65,7 @@ def criar_ferramentas(llm: BaseChatModel) -> list[BaseTool]:
         """Resume o valor estimado das compras de saúde humana (pregão eletrônico
         de Belo Horizonte) publicadas no PNCP entre duas datas: total, mínimo,
         mediana e máximo. Use quando o usuário perguntar quanto foi gasto ou o
-        valor das compras num  período. Para um dia só, use a mesma data nos dois."""
+        valor das compras num período. Para um dia só, use a mesma data nos dois."""
         aviso = validar_periodo(inicio, fim, hoje=date.today())
         if aviso:
             return aviso
