@@ -39,11 +39,12 @@ Cada etapa começa pelo conceito, termina com teste (LLM falso: sem internet, se
 
 - [x] SV-22 Padronizar a descrição das compras com LLM (LangChain + saída estruturada). O LLM classifica o `objetoCompra` em categoria, saúde humana (sim/não) e produtos citados, validado com Pydantic. A regra por palavra-chave acha os candidatos e o LLM confirma: ela deixava passar compras de "medicamentos veterinários".
 - [x] SV-23 Agente de compras com tool calling e LangGraph: a ferramenta busca as compras de saúde do dia no PNCP.
-- [ ] SV-24 Segundo agente (valores, com as contas em Python), roteador entre os dois e memória da conversa (estado do LangGraph).
+- [x] SV-24 Segundo agente (valores, com as contas em Python), roteador entre os dois e memória da conversa (estado do LangGraph).
 - [ ] SV-25 RAG sobre as descrições das compras: trechos, embeddings e busca por similaridade num vector store em memória (pgvector depois).
-- [ ] SV-26 Rota `POST /perguntar` na API.
+- [ ] SV-26 Rota `POST /perguntar` na API, com limite de uso (a API está no ar e cada pergunta gasta a cota do Gemini), memória no PostgreSQL, nova tentativa automática e resposta amigável quando o LLM estiver fora do ar.
 - [ ] SV-27 Tela de chat para as perguntas.
 - [x] SV-28 A ferramenta de compras confirma cada candidata com o LLM (classificação da SV-22) e descarta o que não é saúde humana, como "medicamentos veterinários". Se nada sobrar, devolve um aviso explícito em vez de uma lista vazia, que o LLM interpretava como falha e tentava de novo.
+**Versão 1 de portfólio** (combinada em 01/12/2026): SV-24 → SV-25 (RAG) → SV-26 → SV-27 → README final, vídeo e post. Ela responde perguntas sobre compras públicas de saúde em BH com dados reais do PNCP. A comparação de preços entre órgãos precisa do preço por item e fica para a versão 2, junto com o resto da lista "Depois".
 
 ### Depois (sujeito a ajustes)
 - Gravar os dados (SV-17) e trocar as ferramentas dos agentes para ler do banco.
@@ -64,6 +65,9 @@ Cada etapa começa pelo conceito, termina com teste (LLM falso: sem internet, se
 - 25/11/2026: os testes espelham a estrutura do código (`tests/app`, `tests/dados`, `tests/ia/...`), com `--import-mode=importlib` no pytest e dublês compartilhados no `conftest.py`.
 - 26/11/2026: o resultado de uma ferramenta é lido pelo LLM, então precisa ser explícito: lista vazia e falhas viram texto (avisos), nunca um vazio ambíguo.
 - 26/11/2026: o SaudeVigia não guarda nem mostra nomes de servidores nem CPF de fornecedor pessoa física (LGPD vale também para dado público). "Fora do padrão" descreve o dado, não acusa ninguém.
+- 01/12/2026: um grafo só para todos os agentes (`montar_agente`); cada agente muda apenas as ferramentas e as instruções.
+- 01/12/2026: o roteador não responde: classifica a pergunta com saída estruturada (`Literal["compras", "valores"]`), porque a resposta dele vai para o código, que escolhe o caminho no grafo. Custa uma chamada a mais ao LLM por pergunta.
+- 01/12/2026: memória com `InMemorySaver` no terminal e nos testes (some ao reiniciar); na API, checkpointer no PostgreSQL. O LLM não lembra de nada: o sistema reenvia o histórico a cada pergunta, então conversa longa custa mais tokens.
 
 ### Decisões em aberto
 - Modelo de embedding: o do Gemini, por API, ou um local e gratuito (ex.: sentence-transformers multilíngue). O PC tem 4 núcleos e 16 GB.
@@ -71,4 +75,4 @@ Cada etapa começa pelo conceito, termina com teste (LLM falso: sem internet, se
 - Onde o Airflow roda quando a coleta voltar: no notebook gravando no Neon, ou num servidor na nuvem.
 - Imagem do banco com pgvector (a imagem `postgres` oficial não traz a extensão).
 - O que significa `valorTotalEstimado = 0.0` no PNCP? Em 18/11/2026 foram 7 de 19 compras, sem relação com registro de preços nem orçamento sigiloso. Premissa atual: valor não informado, fora das contas.
-
+- O roteador só lê a última mensagem. Uma pergunta de seguimento como "e no dia 19?" não diz se é sobre compras ou valores e pode ir para o agente errado. Opções: mandar as últimas mensagens para o roteador ou responder pelo último agente usado.
