@@ -9,6 +9,7 @@ Fluxo START -> (roteador) -> agente de compras ou agente de valores -> END
 from typing import Literal
 
 from langchain_core.language_models import BaseChatModel
+from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, MessagesState, StateGraph
 from pydantic import BaseModel, Field
 
@@ -37,9 +38,12 @@ def escolher_agente(llm: BaseChatModel, pergunta: str) -> str:
     return Destino.model_validate(resultado).agente
 
 
-def criar_assistente(llm: BaseChatModel):
-    """Monta o grafo com o roteador na entrada e os dois agentes comoq
-      nós."""
+def criar_assistente(llm: BaseChatModel, memoria: BaseCheckpointSaver | None = None):
+    """Monta o grafo com o roteador na entrada e os dois agentes como nós.
+
+    Com `memoria`, o grafo guarda as mensagens de cada conversa (thread_id)
+    e a próxima pegunta chega junto com o histórico.
+    """
 
     def rotear(state: MessagesState) -> str:
         """Lê a última pergunta e devolve o nome do nó que vai responder."""
@@ -51,4 +55,4 @@ def criar_assistente(llm: BaseChatModel):
     grafo.add_conditional_edges(START, rotear, ["compras", "valores"])
     grafo.add_edge("compras", END)
     grafo.add_edge("valores", END)
-    return grafo.compile()
+    return grafo.compile(checkpointer=memoria)

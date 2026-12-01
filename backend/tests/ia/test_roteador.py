@@ -5,7 +5,8 @@ from typing import Any
 import pytest
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
-from langchain_core.runnables import RunnableLambda
+from langchain_core.runnables import RunnableConfig, RunnableLambda
+from langgraph.checkpoint.memory import InMemorySaver
 from pydantic import ValidationError
 
 from ia import roteador
@@ -102,3 +103,49 @@ def test_assistente_manda_pergunta_de_compras_para_o_agente_de_compras(monkeypat
     assert isinstance(ferramenta, ToolMessage)
     assert ferramenta.text == ferramentas_de_compras.AVISO_NENHUMA_COMPRA
     assert len(resultado["messages"]) == 4
+
+
+def test_assistente_com_memoria_lembra_a_conversa_da_mesma_thread():
+    llm = LLMFalso(
+        destino={"agente": "compras"},
+        messages=iter(
+            [
+                AIMessage(content="Olá! Pergunte sobre compras de saúde."),
+                AIMessage(content="Você disse oi."),
+            ]
+        ),
+    )
+    assistente = roteador.criar_assistente(llm, memoria=InMemorySaver())
+    conversa: RunnableConfig = {"configurable": {"thread_id": "conversa-1"}}
+
+    assistente.invoke({"messages": [HumanMessage("Oi")]}, conversa)
+    resultado = assistente.invoke(
+        {"messages": [HumanMessage("O que eu disse?")]}, conversa
+    )
+
+    textos = [mensagem.text for mensagem in resultado["messages"]]
+    assert textos == [
+        "Oi",
+        "Olá! Pergunte sobre compras de saúde.",
+        "O que eu disse?",
+        "Você disse oi.",
+    ]
+
+
+def test_assistente_com_memoria_separa_conversas_diferentes():
+    llm = LLMFalso(
+        destino={"agente": "compras"},
+        messages=iter(
+            [AIMessage(content="Resposta 1"), AIMessage(content="Resposta 2")]
+        ),
+    )
+    assistente = roteador.criar_assistente(llm, memoria=InMemorySaver())
+
+    assistente.invoke(
+        {"messages": [HumanMessage("Oi")]}, {"configurable": {"thread_id": "pessoa-a"}}
+    )
+    resultado = assistente.invoke(
+        {"messages": [HumanMessage("Oi")]}, {"configurable": {"thread_id": "pessoa-b"}}
+    )
+
+    assert len(resultado["messages"]) == 2
