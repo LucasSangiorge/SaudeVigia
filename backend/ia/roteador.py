@@ -1,7 +1,7 @@
 """Roteador: decide qual agente (compras ou valores) responde a pergunta.
 
 Ele não responde nada: só classifica a pergunta, com saída estruturada,
-e o grafo encaminha para o agente escolhidos.
+e o grafo encaminha para o agente escolhido.
 
 Fluxo START -> (roteador) -> agente de compras ou agente de valores -> END
 """
@@ -42,7 +42,7 @@ def criar_assistente(llm: BaseChatModel, memoria: BaseCheckpointSaver | None = N
     """Monta o grafo com o roteador na entrada e os dois agentes como nós.
 
     Com `memoria`, o grafo guarda as mensagens de cada conversa (thread_id)
-    e a próxima pegunta chega junto com o histórico.
+    e a próxima pergunta chega junto com o histórico.
     """
 
     def rotear(state: MessagesState) -> str:
