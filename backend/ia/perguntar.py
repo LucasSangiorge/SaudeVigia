@@ -13,6 +13,7 @@ from langchain_core.messages import HumanMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.memory import InMemorySaver
 
+from ia.comum.embeddings import criar_embeddings
 from ia.comum.llm import criar_llm
 from ia.roteador import criar_assistente
 
@@ -30,7 +31,9 @@ def mostrar_mensagens(mensagens: list, a_partir_de: int = 0) -> None:
 
 
 if __name__ == "__main__":
-    assistente = criar_assistente(criar_llm(), memoria=InMemorySaver())
+    assistente = criar_assistente(
+        criar_llm(), criar_embeddings(), memoria=InMemorySaver()
+    )
     conversa: RunnableConfig = {"configurable": {"thread_id": str(uuid4())}}
     ja_mostradas = 0
 

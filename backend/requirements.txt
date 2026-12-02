@@ -14,4 +14,6 @@ pydantic-settings==2.16.2
 langchain-google-genai==4.5.2
 # LangGraph: monta o fluxo do agente (nós, arestas e estado)
 langgraph==1.2.24
+# contas com vetores; o InMemoryVectorStore do LangChain usa na busca do RAG
+numpy==2.5.5
 

@@ -10,6 +10,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from pydantic import ValidationError
 
 from ia import roteador
+from ia.busca import ferramentas as ferramentas_de_busca
 from ia.compras import ferramentas as ferramentas_de_compras
 from ia.valores import ferramentas as ferramentas_de_valores
 
@@ -33,7 +34,7 @@ def pedido_de_ferramenta(nome: str, args: dict) -> AIMessage:
     )
 
 
-@pytest.mark.parametrize("agente", ["compras", "valores"])
+@pytest.mark.parametrize("agente", ["compras", "valores", "busca"])
 def test_escolher_agente_devolve_o_destino_do_llm(agente):
     llm = LLMFalso(messages=iter([]), destino={"agente": agente})
 
@@ -47,7 +48,9 @@ def test_escolher_agente_rejeita_agente_que_nao_existe():
         roteador.escolher_agente(llm, "Vai chover amanhã?")
 
 
-def test_assistente_manda_pergunta_de_valores_para_o_agente_de_valores(monkeypatch):
+def test_assistente_manda_pergunta_de_valores_para_o_agente_de_valores(
+    monkeypatch, embeddings_falso
+):
     monkeypatch.setattr(
         ferramentas_de_valores, "manter_saude_humana", lambda llm, compras: compras
     )
@@ -71,7 +74,7 @@ def test_assistente_manda_pergunta_de_valores_para_o_agente_de_valores(monkeypat
         ),
     )
 
-    resultado = roteador.criar_assistente(llm).invoke(
+    resultado = roteador.criar_assistente(llm, embeddings_falso).invoke(
         {"messages": [HumanMessage("Quanto foi gasto de 10 a 18/11/2026?")]}
     )
 
@@ -81,7 +84,9 @@ def test_assistente_manda_pergunta_de_valores_para_o_agente_de_valores(monkeypat
     assert resultado["messages"][-1].text == "O total estimado foi de R$ 40.000,00."
 
 
-def test_assistente_manda_pergunta_de_compras_para_o_agente_de_compras(monkeypatch):
+def test_assistente_manda_pergunta_de_compras_para_o_agente_de_compras(
+    monkeypatch, embeddings_falso
+):
     monkeypatch.setattr(
         ferramentas_de_compras, "buscar_compras_do_dia", lambda cliente, dia: []
     )
@@ -95,7 +100,7 @@ def test_assistente_manda_pergunta_de_compras_para_o_agente_de_compras(monkeypat
         ),
     )
 
-    resultado = roteador.criar_assistente(llm).invoke(
+    resultado = roteador.criar_assistente(llm, embeddings_falso).invoke(
         {"messages": [HumanMessage("Teve compra de saúde no dia 18/11/2026?")]}
     )
 
@@ -105,7 +110,42 @@ def test_assistente_manda_pergunta_de_compras_para_o_agente_de_compras(monkeypat
     assert len(resultado["messages"]) == 4
 
 
-def test_assistente_com_memoria_lembra_a_conversa_da_mesma_thread():
+def test_assistente_manda_pergunta_de_item_para_o_agente_de_busca(
+    monkeypatch, compra, embeddings_falso
+):
+    monkeypatch.setattr(
+        ferramentas_de_busca,
+        "buscar_compras_do_periodo",
+        lambda cliente, inicio, fim: [compra("Aquisição de losartana")],
+    )
+    llm = LLMFalso(
+        destino={"agente": "busca"},
+        messages=iter(
+            [
+                pedido_de_ferramenta(
+                    "buscar_compras_parecidas",
+                    {
+                        "assunto": "losartana",
+                        "inicio": "2026-11-18",
+                        "fim": "2026-11-18",
+                    },
+                ),
+                AIMessage(content="Sim, houve uma compra de losartana."),
+            ]
+        ),
+    )
+
+    resultado = roteador.criar_assistente(llm, embeddings_falso).invoke(
+        {"messages": [HumanMessage("Teve compra de losartana em 18/11/2026?")]}
+    )
+
+    ferramenta = resultado["messages"][2]
+    assert isinstance(ferramenta, ToolMessage)
+    assert ferramenta.name == "buscar_compras_parecidas"
+    assert "Aquisição de losartana" in ferramenta.text
+
+
+def test_assistente_com_memoria_lembra_a_conversa_da_mesma_thread(embeddings_falso):
     llm = LLMFalso(
         destino={"agente": "compras"},
         messages=iter(
@@ -115,7 +155,9 @@ def test_assistente_com_memoria_lembra_a_conversa_da_mesma_thread():
             ]
         ),
     )
-    assistente = roteador.criar_assistente(llm, memoria=InMemorySaver())
+    assistente = roteador.criar_assistente(
+        llm, embeddings_falso, memoria=InMemorySaver()
+    )
     conversa: RunnableConfig = {"configurable": {"thread_id": "conversa-1"}}
 
     assistente.invoke({"messages": [HumanMessage("Oi")]}, conversa)
@@ -132,14 +174,16 @@ def test_assistente_com_memoria_lembra_a_conversa_da_mesma_thread():
     ]
 
 
-def test_assistente_com_memoria_separa_conversas_diferentes():
+def test_assistente_com_memoria_separa_conversas_diferentes(embeddings_falso):
     llm = LLMFalso(
         destino={"agente": "compras"},
         messages=iter(
             [AIMessage(content="Resposta 1"), AIMessage(content="Resposta 2")]
         ),
     )
-    assistente = roteador.criar_assistente(llm, memoria=InMemorySaver())
+    assistente = roteador.criar_assistente(
+        llm, embeddings_falso, memoria=InMemorySaver()
+    )
 
     assistente.invoke(
         {"messages": [HumanMessage("Oi")]}, {"configurable": {"thread_id": "pessoa-a"}}

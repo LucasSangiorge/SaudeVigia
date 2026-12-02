@@ -40,7 +40,7 @@ Cada etapa começa pelo conceito, termina com teste (LLM falso: sem internet, se
 - [x] SV-22 Padronizar a descrição das compras com LLM (LangChain + saída estruturada). O LLM classifica o `objetoCompra` em categoria, saúde humana (sim/não) e produtos citados, validado com Pydantic. A regra por palavra-chave acha os candidatos e o LLM confirma: ela deixava passar compras de "medicamentos veterinários".
 - [x] SV-23 Agente de compras com tool calling e LangGraph: a ferramenta busca as compras de saúde do dia no PNCP.
 - [x] SV-24 Segundo agente (valores, com as contas em Python), roteador entre os dois e memória da conversa (estado do LangGraph).
-- [ ] SV-25 RAG sobre as descrições das compras: trechos, embeddings e busca por similaridade num vector store em memória (pgvector depois).
+- [x] SV-25 RAG sobre as descrições das compras: embeddings do Gemini, vector store em memória e um terceiro agente (busca) que acha as compras pelo significado ("remédio para pressão" encontra "losartana") e cita o número PNCP de cada uma.
 - [ ] SV-26 Rota `POST /perguntar` na API, com limite de uso (a API está no ar e cada pergunta gasta a cota do Gemini), memória no PostgreSQL, nova tentativa automática e resposta amigável quando o LLM estiver fora do ar.
 - [ ] SV-27 Tela de chat para as perguntas.
 - [x] SV-28 A ferramenta de compras confirma cada candidata com o LLM (classificação da SV-22) e descarta o que não é saúde humana, como "medicamentos veterinários". Se nada sobrar, devolve um aviso explícito em vez de uma lista vazia, que o LLM interpretava como falha e tentava de novo.
@@ -66,7 +66,10 @@ Cada etapa começa pelo conceito, termina com teste (LLM falso: sem internet, se
 - 26/11/2026: o resultado de uma ferramenta é lido pelo LLM, então precisa ser explícito: lista vazia e falhas viram texto (avisos), nunca um vazio ambíguo.
 - 26/11/2026: o SaudeVigia não guarda nem mostra nomes de servidores nem CPF de fornecedor pessoa física (LGPD vale também para dado público). "Fora do padrão" descreve o dado, não acusa ninguém.
 - 01/12/2026: um grafo só para todos os agentes (`montar_agente`); cada agente muda apenas as ferramentas e as instruções.
-- 01/12/2026: o roteador não responde: classifica a pergunta com saída estruturada (`Literal["compras", "valores"]`), porque a resposta dele vai para o código, que escolhe o caminho no grafo. Custa uma chamada a mais ao LLM por pergunta.
+- 01/12/2026: o roteador não responde: classifica a pergunta com saída estruturada (`Literal["compras", "valores", "busca"]`), porque a resposta dele vai para o código, que escolhe o caminho no grafo. Custa uma chamada a mais ao LLM por pergunta.
+- 02/12/2026: embeddings com o `gemini-embedding-001` (modelo estável, pela API, sem instalar nada no Render). Os vetores ficam no `InMemoryVectorStore` do LangChain (usa numpy), montado a cada pergunta com as compras do período; pgvector fica para quando as compras forem gravadas no banco.
+- 02/12/2026: sem divisão em trechos (chunking): cada compra é um documento curto. Ela entra quando houver editais (textos longos).
+- 02/12/2026: o RAG indexa todas as compras do período, sem filtro por palavra-chave: filtrar antes faria "losartana" nunca ser encontrada. A busca sempre devolve as 5 mais parecidas, mesmo sem relação; quem confere se respondem a pergunta é o LLM, orientado a ignorar as que não combinam e a citar o número PNCP.
 - 01/12/2026: memória com `InMemorySaver` no terminal e nos testes (some ao reiniciar); na API, checkpointer no PostgreSQL. O LLM não lembra de nada: o sistema reenvia o histórico a cada pergunta, então conversa longa custa mais tokens.
 
 ### Decisões em aberto
