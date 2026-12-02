@@ -19,7 +19,10 @@ def montar_agente(llm: BaseChatModel, ferramentas: list[BaseTool], instrucoes: s
 
     def chamar_llm(state: MessagesState) -> dict:
         """Nó "llm": lê as mensagens e decide (responder ou pedir ferramentas)."""
-        sistema = SystemMessage(f"{instrucoes} Hoje é {date.today().isoformat()}.")
+        sistema = SystemMessage(
+            f"{instrucoes} Responda em texto simples, sem Markdown (a tela mostra "
+            f"o texto como veio). Hoje é {date.today().isoformat()}."
+        )
         resposta = llm_com_ferramentas.invoke([sistema, *state["messages"]])
         return {"messages": [resposta]}
 
