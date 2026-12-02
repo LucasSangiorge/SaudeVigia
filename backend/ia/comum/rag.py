@@ -23,9 +23,9 @@ def compra_para_documento(compra: dict) -> Document:
     )
 
 
-def montar_indice(compras: list[dict], embendding: Embeddings) -> InMemoryVectorStore:
-    """Gera p vetpr de cada compra e guarda tudo no vector store em memória."""
-    indice = InMemoryVectorStore(embendding)
+def montar_indice(compras: list[dict], embenddings: Embeddings) -> InMemoryVectorStore:
+    """Gera o vetor de cada compra e guarda tudo no vector store em memória."""
+    indice = InMemoryVectorStore(embenddings)
     indice.add_documents([compra_para_documento(compra) for compra in compras])
     return indice
 
