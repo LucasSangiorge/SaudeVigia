@@ -42,7 +42,7 @@ Cada etapa começa pelo conceito, termina com teste (LLM falso: sem internet, se
 - [x] SV-24 Segundo agente (valores, com as contas em Python), roteador entre os dois e memória da conversa (estado do LangGraph).
 - [x] SV-25 RAG sobre as descrições das compras: embeddings do Gemini, vector store em memória e um terceiro agente (busca) que acha as compras pelo significado ("remédio para pressão" encontra "losartana") e cita o número PNCP de cada uma.
 - [x] SV-26 Rota `POST /perguntar` na API, com limite de uso (a API está no ar e cada pergunta gasta a cota do Gemini), memória da conversa pelo `conversa_id` e resposta amigável (503) quando o LLM estiver fora do ar.
-- [ ] SV-27 Tela de chat para as perguntas.
+- [x] SV-27 Tela de chat para as perguntas, servida pela própria API na raiz do site (`/`).
 - [x] SV-28 A ferramenta de compras confirma cada candidata com o LLM (classificação da SV-22) e descarta o que não é saúde humana, como "medicamentos veterinários". Se nada sobrar, devolve um aviso explícito em vez de uma lista vazia, que o LLM interpretava como falha e tentava de novo.
 **Versão 1 de portfólio** (combinada em 01/12/2026): SV-24 → SV-25 (RAG) → SV-26 → SV-27 → README final, vídeo e post. Ela responde perguntas sobre compras públicas de saúde em BH com dados reais do PNCP. A comparação de preços entre órgãos precisa do preço por item e fica para a versão 2, junto com o resto da lista "Depois".
 
@@ -71,13 +71,13 @@ Cada etapa começa pelo conceito, termina com teste (LLM falso: sem internet, se
 - 02/12/2026: sem divisão em trechos (chunking): cada compra é um documento curto. Ela entra quando houver editais (textos longos).
 - 02/12/2026: limite de 3 perguntas por pessoa (IP) e 10 no total por dia, contado na memória da API. O IP vem do `X-Forwarded-For` (o Render é um proxy) e pode ser falsificado, por isso também existe o limite total. Com vários servidores, a contagem iria para o banco ou Redis.
 - 02/12/2026: na versão 1, a memória da API continua no `InMemorySaver` (a conversa some se a API reiniciar); o checkpointer no PostgreSQL e a resposta em streaming ficam para depois. O cliente do Gemini já tenta de novo sozinho: ficou com 2 tentativas e 60 s de tempo máximo, e qualquer falha vira um aviso amigável em vez de erro 500.
+- 02/12/2026: a tela de chat (SV-27) é HTML, CSS e JavaScript puros em `app/static`, servidos pela própria API: um endereço só no Render, sem build e sem CORS. React fica para um projeto com mais telas.
 - 02/12/2026: as configurações (`settings`) são importadas só ao criar o LLM e os embeddings, para a API e os testes rodarem sem `.env` (o CI não tem o arquivo).
 - 02/12/2026: o RAG indexa todas as compras do período, sem filtro por palavra-chave: filtrar antes faria "losartana" nunca ser encontrada. A busca sempre devolve as 5 mais parecidas, mesmo sem relação; quem confere se respondem a pergunta é o LLM, orientado a ignorar as que não combinam e a citar o número PNCP.
 - 01/12/2026: memória com `InMemorySaver` no terminal e nos testes (some ao reiniciar); na API, checkpointer no PostgreSQL. O LLM não lembra de nada: o sistema reenvia o histórico a cada pergunta, então conversa longa custa mais tokens.
 
 ### Decisões em aberto
 - Modelo de embedding: o do Gemini, por API, ou um local e gratuito (ex.: sentence-transformers multilíngue). O PC tem 4 núcleos e 16 GB.
-- Tecnologia da tela de chat (SV-27).
 - Onde o Airflow roda quando a coleta voltar: no notebook gravando no Neon, ou num servidor na nuvem.
 - Imagem do banco com pgvector (a imagem `postgres` oficial não traz a extensão).
 - O que significa `valorTotalEstimado = 0.0` no PNCP? Em 18/11/2026 foram 7 de 19 compras, sem relação com registro de preços nem orçamento sigiloso. Premissa atual: valor não informado, fora das contas.

@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SaudeVigia</title>
+  <meta name="description" content="Assistente de IA que responde perguntas sobre compras públicas de saúde em Belo Horizonte, com dados do PNCP.">
+  <style>
+    :root {
+      --fundo: #f6f7f5;
+      --superficie: #ffffff;
+      --texto: #1c2421;
+      --texto-suave: #5b6863;
+      --borda: #dfe4e1;
+      --marca: #0f766e;
+      --marca-texto: #ffffff;
+      --marca-suave: #e3f2ef;
+      --usuario: #0f766e;
+      --usuario-texto: #ffffff;
+      --erro-fundo: #fdecea;
+      --erro-texto: #8a1c12;
+      --sombra: 0 1px 2px rgba(0, 0, 0, .05), 0 4px 16px rgba(0, 0, 0, .04);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --fundo: #121614;
+        --superficie: #1b211e;
+        --texto: #e7ece9;
+        --texto-suave: #9aa8a2;
+        --borda: #2c3531;
+        --marca: #2dd4bf;
+        --marca-texto: #08201c;
+        --marca-suave: #173430;
+        --usuario: #2dd4bf;
+        --usuario-texto: #08201c;
+        --erro-fundo: #3a1814;
+        --erro-texto: #ffb4a9;
+        --sombra: none;
+      }
+    }
+    :root[data-theme="dark"] {
+      --fundo: #121614;
+      --superficie: #1b211e;
+      --texto: #e7ece9;
+      --texto-suave: #9aa8a2;
+      --borda: #2c3531;
+      --marca: #2dd4bf;
+      --marca-texto: #08201c;
+      --marca-suave: #173430;
+      --usuario: #2dd4bf;
+      --usuario-texto: #08201c;
+      --erro-fundo: #3a1814;
+      --erro-texto: #ffb4a9;
+      --sombra: none;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: var(--fundo);
+      color: var(--texto);
+      font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .pagina {
+      max-width: 760px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header { padding: 28px 0 16px; }
+    .marca { display: flex; align-items: center; gap: 10px; }
+    .marca svg { flex: none; }
+    h1 { margin: 0; font-size: 1.5rem; letter-spacing: -.01em; }
+    .subtitulo { margin: 6px 0 0; color: var(--texto-suave); font-size: .95rem; }
+
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .boas-vindas {
+      background: var(--superficie);
+      border: 1px solid var(--borda);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--sombra);
+    }
+    .boas-vindas p { margin: 0 0 12px; }
+    .exemplos { display: flex; flex-wrap: wrap; gap: 8px; }
+    .exemplo {
+      font: inherit;
+      font-size: .9rem;
+      text-align: left;
+      color: var(--marca);
+      background: var(--marca-suave);
+      border: 0;
+      border-radius: 999px;
+      padding: 7px 14px;
+      cursor: pointer;
+    }
+    .exemplo:hover { filter: brightness(.97); }
+
+    .mensagem {
+      max-width: 88%;
+      padding: 11px 15px;
+      border-radius: 14px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .mensagem.usuario {
+      align-self: flex-end;
+      background: var(--usuario);
+      color: var(--usuario-texto);
+      border-bottom-right-radius: 4px;
+    }
+    .mensagem.assistente {
+      align-self: flex-start;
+      background: var(--superficie);
+      border: 1px solid var(--borda);
+      border-bottom-left-radius: 4px;
+      box-shadow: var(--sombra);
+    }
+    .mensagem.erro {
+      align-self: flex-start;
+      background: var(--erro-fundo);
+      color: var(--erro-texto);
+    }
+    .pensando { color: var(--texto-suave); font-style: italic; }
+    .pensando::after {
+      content: "";
+      animation: pontos 1.4s steps(4) infinite;
+    }
+    @keyframes pontos {
+      0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; }
+    }
+
+    form {
+      display: flex;
+      gap: 8px;
+      padding: 12px 0 8px;
+      border-top: 1px solid var(--borda);
+    }
+    textarea {
+      flex: 1;
+      min-width: 0;
+      resize: none;
+      font: inherit;
+      color: var(--texto);
+      background: var(--superficie);
+      border: 1px solid var(--borda);
+      border-radius: 12px;
+      padding: 11px 14px;
+      max-height: 140px;
+    }
+    textarea:focus, .exemplo:focus-visible, button:focus-visible {
+      outline: 2px solid var(--marca);
+      outline-offset: 1px;
+    }
+    button[type="submit"] {
+      font: inherit;
+      font-weight: 600;
+      color: var(--marca-texto);
+      background: var(--marca);
+      border: 0;
+      border-radius: 12px;
+      padding: 0 18px;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .55; cursor: wait; }
+
+    footer {
+      padding: 0 0 14px;
+      color: var(--texto-suave);
+      font-size: .8rem;
+    }
+    footer a { color: inherit; }
+  </style>
+</head>
+<body>
+  <div class="pagina">
+    <header>
+      <div class="marca">
+        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
+          <rect width="24" height="24" rx="6" fill="var(--marca)"/>
+          <path d="M10 6h4v4h4v4h-4v4h-4v-4H6v-4h4z" fill="var(--marca-texto)"/>
+        </svg>
+        <h1>SaudeVigia</h1>
+      </div>
+      <p class="subtitulo">Pergunte sobre as compras públicas de saúde de Belo Horizonte, com dados reais do PNCP.</p>
+    </header>
+
+    <main id="conversa" aria-live="polite">
+      <section class="boas-vindas">
+        <p>Diga o item ou o assunto e o período (até 31 dias). Alguns exemplos:</p>
+        <div class="exemplos">
+          <button type="button" class="exemplo">Teve compra de remédio para pressão entre 10 e 18/11/2026?</button>
+          <button type="button" class="exemplo">Quanto foi gasto em compras de saúde de 10 a 18/11/2026?</button>
+          <button type="button" class="exemplo">Quais compras de saúde foram publicadas no dia 18/11/2026?</button>
+        </div>
+      </section>
+    </main>
+
+    <form id="formulario">
+      <textarea id="pergunta" rows="1" maxlength="500" placeholder="Escreva sua pergunta" aria-label="Sua pergunta" required></textarea>
+      <button type="submit" id="enviar">Enviar</button>
+    </form>
+
+    <footer>
+      Respostas geradas por IA a partir de dados públicos do PNCP: confira cada compra pelo número PNCP.
+      Uso limitado por dia. Código em <a href="https://github.com/LucasSangiorge/SaudeVigia">github.com/LucasSangiorge/SaudeVigia</a>.
+    </footer>
+  </div>
+
+  <script>
+    const conversa = document.getElementById("conversa");
+    const formulario = document.getElementById("formulario");
+    const campo = document.getElementById("pergunta");
+    const enviar = document.getElementById("enviar");
+
+    // O id da conversa faz o assistente lembrar das perguntas anteriores.
+    // Fica só nesta aba: fechar a aba começa uma conversa nova.
+    let conversaId = null;
+    try { conversaId = sessionStorage.getItem("conversa_id"); } catch (e) {}
+
+    function mostrar(texto, tipo) {
+      const bolha = document.createElement("div");
+      bolha.className = "mensagem " + tipo;
+      bolha.textContent = texto;  // textContent: nunca interpreta HTML vindo da resposta
+      conversa.appendChild(bolha);
+      conversa.scrollTop = conversa.scrollHeight;
+      return bolha;
+    }
+
+    async function perguntar(texto) {
+      mostrar(texto, "usuario");
+      const pensando = mostrar("Consultando o PNCP e pensando (pode levar até 1 minuto)", "assistente pensando");
+      campo.disabled = true;
+      enviar.disabled = true;
+
+      try {
+        const resposta = await fetch("/perguntar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pergunta: texto, conversa_id: conversaId }),
+        });
+        const corpo = await resposta.json().catch(() => ({}));
+        pensando.remove();
+
+        if (resposta.ok) {
+          conversaId = corpo.conversa_id;
+          try { sessionStorage.setItem("conversa_id", conversaId); } catch (e) {}
+          mostrar(corpo.resposta, "assistente");
+        } else if (typeof corpo.detail === "string") {
+          mostrar(corpo.detail, "erro");  // limite do dia (429) ou Gemini fora do ar (503)
+        } else {
+          mostrar("Não entendi a pergunta. Escreva com pelo menos 3 letras.", "erro");
+        }
+      } catch (e) {
+        pensando.remove();
+        mostrar("Sem conexão com o servidor. Confira a internet e tente de novo.", "erro");
+      } finally {
+        campo.disabled = false;
+        enviar.disabled = false;
+        campo.focus();
+      }
+    }
+
+    formulario.addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      const texto = campo.value.trim();
+      if (!texto) return;
+      campo.value = "";
+      campo.style.height = "";
+      perguntar(texto);
+    });
+
+    // Enter envia; Shift+Enter quebra a linha
+    campo.addEventListener("keydown", (evento) => {
+      if (evento.key === "Enter" && !evento.shiftKey) {
+        evento.preventDefault();
+        formulario.requestSubmit();
+      }
+    });
+
+    // A caixa cresce com o texto, até o limite do CSS
+    campo.addEventListener("input", () => {
+      campo.style.height = "";
+      campo.style.height = campo.scrollHeight + "px";
+    });
+
+    document.querySelectorAll(".exemplo").forEach((botao) => {
+      botao.addEventListener("click", () => {
+        campo.value = botao.textContent;
+        formulario.requestSubmit();
+      });
+    });
+  </script>
+</body>
+</html>
