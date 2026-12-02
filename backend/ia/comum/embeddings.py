@@ -1,7 +1,7 @@
 """Embeddings: transforma texto em vetores para a busca por significado.
 
 Textos com significado parecido viram vetores que apontam para direções
-parecidas. Trocar de modelo (ex: um local) muda só este arquivo, com o llm.py.
+parecidas. Trocar de modelo (ex.: um local) muda só este arquivo, como o llm.py.
 """
 
 from math import sqrt
