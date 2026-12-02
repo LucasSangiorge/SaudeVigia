@@ -8,12 +8,14 @@ from math import sqrt
 
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
 
-from app.core.config import settings
-
 MODELO = "gemini-embedding-001"  # estável; os "preview" mudam sem aviso
 
 
 def criar_embeddings() -> GoogleGenerativeAIEmbeddings:
+    # Import aqui dentro: o settings exige o .env (banco e chave), e assim o
+    # resto do arquivo (a similaridade) roda nos testes e no CI sem ele
+    from app.core.config import settings
+
     return GoogleGenerativeAIEmbeddings(
         model=MODELO,
         api_key=settings.google_api_key,
