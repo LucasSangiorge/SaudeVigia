@@ -26,7 +26,7 @@ Objetivo: ter itens de saúde com preço real no banco, o suficiente para a Fase
 - [x] SV-15 Adicionar Airflow ao Docker Compose
 - [x] SV-16 Criar DAG que coleta compras de saúde do PNCP (com retries; absorve a SV-18)
 - ~~SV-18 Configurar retries e analisar logs de uma falha proposital~~ (retries entram na SV-16)
-- ~~SV-20 Documentar no README como subir o ambiente~~ (vai para a documentação final)
+- [x] SV-20 Documentar no README como subir o ambiente (entregue no README final da versão 1, em 03/12/2026)
 
 **Pausado em 24/11/2026** (ver "Decisões tomadas"): a coleta continua funcionando, mas ainda não grava no banco. A DAG fica pausada no Airflow até a retomada.
 - [ ] SV-17 Gravar os dados coletados no PostgreSQL
@@ -44,7 +44,7 @@ Cada etapa começa pelo conceito, termina com teste (LLM falso: sem internet, se
 - [x] SV-26 Rota `POST /perguntar` na API, com limite de uso (a API está no ar e cada pergunta gasta a cota do Gemini), memória da conversa pelo `conversa_id` e resposta amigável (503) quando o LLM estiver fora do ar.
 - [x] SV-27 Tela de chat para as perguntas, servida pela própria API na raiz do site (`/`).
 - [x] SV-28 A ferramenta de compras confirma cada candidata com o LLM (classificação da SV-22) e descarta o que não é saúde humana, como "medicamentos veterinários". Se nada sobrar, devolve um aviso explícito em vez de uma lista vazia, que o LLM interpretava como falha e tentava de novo.
-**Versão 1 de portfólio** (combinada em 01/12/2026): SV-24 → SV-25 (RAG) → SV-26 → SV-27 → README final, vídeo e post. Ela responde perguntas sobre compras públicas de saúde em BH com dados reais do PNCP. A comparação de preços entre órgãos precisa do preço por item e fica para a versão 2, junto com o resto da lista "Depois".
+**Versão 1 de portfólio** (combinada em 01/12/2026): SV-24 → SV-25 (RAG) → SV-26 → SV-27 → README final (SV-20), vídeo e post. **Concluída em 03/12/2026.** Ela responde perguntas sobre compras públicas de saúde em BH com dados reais do PNCP. A comparação de preços entre órgãos precisa do preço por item e fica para a versão 2, junto com o resto da lista "Depois".
 
 ### Depois (sujeito a ajustes)
 - Gravar os dados (SV-17) e trocar as ferramentas dos agentes para ler do banco.
